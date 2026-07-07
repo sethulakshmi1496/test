@@ -1,0 +1,241 @@
+{
+  "info": {
+    "name": "Appointment Booking API",
+    "_postman_id": "appointment-booking-api-v1",
+    "description": "Smart Appointment Slot & Queue Booking System API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "refresh_token", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@example.com\",\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"9876543210\",\n  \"password\": \"securepass123\",\n  \"password_confirm\": \"securepass123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/register/", "host": ["{{base_url}}"], "path": ["auth", "register", ""] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "if (pm.response.code === 201) {",
+                "  var json = pm.response.json();",
+                "  pm.collectionVariables.set('access_token', json.access);",
+                "  pm.collectionVariables.set('refresh_token', json.refresh);",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@example.com\",\n  \"password\": \"securepass123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login/", "host": ["{{base_url}}"], "path": ["auth", "login", ""] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "if (pm.response.code === 200) {",
+                "  var json = pm.response.json();",
+                "  pm.collectionVariables.set('access_token', json.access);",
+                "  pm.collectionVariables.set('refresh_token', json.refresh);",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/token/refresh/", "host": ["{{base_url}}"], "path": ["auth", "token", "refresh", ""] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Services",
+      "item": [
+        {
+          "name": "List Active Services",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/services/", "host": ["{{base_url}}"], "path": ["services", ""] }
+          }
+        },
+        {
+          "name": "[Admin] Create Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Passport Verification\",\n  \"description\": \"Passport application verification service\",\n  \"duration_minutes\": 20,\n  \"is_active\": true\n}"
+            },
+            "url": { "raw": "{{base_url}}/admin/services/", "host": ["{{base_url}}"], "path": ["admin", "services", ""] }
+          }
+        },
+        {
+          "name": "[Admin] Update Service",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": false\n}"
+            },
+            "url": { "raw": "{{base_url}}/admin/services/1/", "host": ["{{base_url}}"], "path": ["admin", "services", "1", ""] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Slots",
+      "item": [
+        {
+          "name": "[Admin] Create Slot",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service\": 1,\n  \"date\": \"2026-07-15\",\n  \"start_time\": \"10:00\",\n  \"end_time\": \"11:00\",\n  \"capacity\": 5,\n  \"is_active\": true\n}"
+            },
+            "url": { "raw": "{{base_url}}/admin/slots/", "host": ["{{base_url}}"], "path": ["admin", "slots", ""] }
+          }
+        },
+        {
+          "name": "Available Slots for Service",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/services/1/available-slots/?date=2026-07-15",
+              "host": ["{{base_url}}"],
+              "path": ["services", "1", "available-slots", ""],
+              "query": [{ "key": "date", "value": "2026-07-15" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Create Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slot_id\": 10\n}"
+            },
+            "url": { "raw": "{{base_url}}/bookings/", "host": ["{{base_url}}"], "path": ["bookings", ""] }
+          }
+        },
+        {
+          "name": "My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/bookings/my/", "host": ["{{base_url}}"], "path": ["bookings", "my", ""] }
+          }
+        },
+        {
+          "name": "Booking Detail",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/bookings/1/", "host": ["{{base_url}}"], "path": ["bookings", "1", ""] }
+          }
+        },
+        {
+          "name": "Cancel Booking",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/bookings/1/cancel/", "host": ["{{base_url}}"], "path": ["bookings", "1", "cancel", ""] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "[Admin] All Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/admin/bookings/?status=CONFIRMED&date=2026-07-15",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "bookings", ""],
+              "query": [
+                { "key": "status", "value": "CONFIRMED" },
+                { "key": "date", "value": "2026-07-15" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Admin] Daily Queue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/admin/queue/?date=2026-07-15",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "queue", ""],
+              "query": [{ "key": "date", "value": "2026-07-15" }]
+            }
+          }
+        },
+        {
+          "name": "[Admin] Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/dashboard/", "host": ["{{base_url}}"], "path": ["admin", "dashboard", ""] }
+          }
+        }
+      ]
+    }
+  ]
+}
